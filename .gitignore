@@ -1,0 +1,33 @@
+# Git Backup (from nested repos)
+.git_backup/
+Billing-Backend/.git_backup/
+
+# Maven
+Billing-Backend/target/
+Billing-Backend/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Logs
+*.log
+Billing-Backend/*.log
+Billing-Backend/*.txt
+Billing-Backend/*.html
+Billing-Backend/cookies.txt
+
+# IDEs
+.idea
+.vscode
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings
+.factorypath
+.springBeans
+.sts4-cache
+
+# OS
+.DS_Store
+Thumbs.db

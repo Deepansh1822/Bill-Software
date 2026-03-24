@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products & Services | SFP Billing</title>
+    <link rel="stylesheet" href="/css/global-sidebar.css">
+    <script src="/js/app-context.js"></script>
+    <script src="/js/utils.js"></script>
+    <style>
+        .img-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+
+        .img-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .img-wrapper .placeholder-text {
+            font-size: 8px;
+            color: #94a3b8;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 1;
+            padding: 2px;
+        }
+
+        .stock-qty {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .qty-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .qty-low {
+            background: #ffe4e6;
+            color: #991b1b;
+        }
+
+        .type-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .type-product {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .type-service {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .view-btn {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .edit-btn {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: #e11d48;
+        }
+
+        .card-panel {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            padding: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-section h1 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            text-decoration: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .premium-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            width: 100%;
+        }
+
+        .premium-empty-state i {
+            font-size: 2.5rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            background: #f8fafc;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .premium-empty-state h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .premium-empty-state p {
+            font-size: 0.95rem;
+            max-width: 360px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Modal Styles */
+        .sfp-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500000;
+            pointer-events: none;
+        }
+
+        .sfp-modal-overlay.active {
+            display: flex;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 8px;
+            background: #f1f5f9;
+            border-radius: 14px;
+        }
+
+        .type-opt {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .type-opt.active {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.show {
+            display: block;
+        }
+
+        /* Toolbar styles */
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            max-width: 320px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            background: white;
+            font-family: inherit;
+            cursor: pointer;
+            min-width: 160px;
+            font-size: 14px;
+        }
+
+        .secondary-btn {
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .secondary-btn:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-container" data-active-page="stocks"></div>
+
+    <div class="main-content">
+        <div class="header-section">
+            <h1>Products & Services</h1>
+            <a href="/pages/StockForm.html" class="add-btn" id="addStockBtn" style="display: none;">
+                <i class="fa-solid fa-plus"></i> Add Product or Service
+            </a>
+        </div>
+
+        <div class="table-toolbar">
+            <div class="filter-group">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="itemSearch" placeholder="Search by name, HSN or SAC code...">
+                </div>
+                <select id="typeFilter" class="filter-select">
+                    <option value="ALL">All Types</option>
+                    <option value="PRODUCT">Products Only</option>
+                    <option value="SERVICE">Services Only</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Details & Code</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 60px; color: var(--text-muted);">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <script >
+        const apiBase = window.getApiUrl ? window.getApiUrl('/billing-app/api') : '/billing-app/api';
+        
+        const initRoleLogic = () => {            if (!window.UserContext) {
+                setTimeout(initRoleLogic, 100);
+                return;
+            }
+            if (window.UserContext.userRole !== 'ADMIN') {
+                const btn = document.getElementById('addStockBtn');
+                if (btn) btn.style.display = 'inline-flex';
+            }
+        };
+        initRoleLogic();
+
+        let allItems = [];
+
+        const els = {
+            tbody: document.getElementById('stockTableBody'),
+        };
+
+        const formatDate = (dateArr) => {
+            if (!dateArr) return '-';
+            if (typeof dateArr === 'string') {
+                const d = new Date(dateArr);
+                if (isNaN(d.getTime())) return dateArr;
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            if (Array.isArray(dateArr)) {
+                const [year, month, day, hour = 0, minute = 0] = dateArr;
+                const d = new Date(year, month - 1, day, hour, minute);
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            return '-';
+        };
+
+
+
+
+        const renderTable = (items) => {
+            const currentUserRole = (window.UserContext ? window.UserContext.userRole : 'CLIENT');
+
+            if (items.length === 0) {                els.tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="premium-empty-state">
+                                <i class="fa-solid fa-box-open"></i>
+                                <h3>No Items Found</h3>
+                                <p>No products or services matched your current filters. Try adjusting your search or add a new entry to your inventory.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            els.tbody.innerHTML = items.map(stk => {
+                const isProduct = stk.stockType === 'PRODUCT' || !stk.stockType;
+                const code = isProduct ? (stk.hsnCode || '-') : (stk.sacCode || '-');
+                const imgPlaceholder = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23f1f5f9' rx='12'/%3E%3C/svg%3E`;
+
+                const taxType = stk.taxable ? 'Taxable' : 'Exempt';
+                const taxColor = stk.taxable ? '#059669' : '#64748b';
+
+                let actionsHtml = `
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn view-btn" onclick="viewStock(${stk.id})" title="View Details"><i class="fa-solid fa-eye"></i></button>
+                                ${currentUserRole !== 'ADMIN' ? `                                    <a href="/billing-app/api/EditStock/${stk.id}" class="action-btn edit-btn" title="Edit Item">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                     <button class="action-btn delete-btn" onclick="deleteStock(${stk.id}, event)" title="Delete Item"><i class="fa-solid fa-trash"></i></button>
+                                 ` : ''}
+                            </div>
+                        </td>
+                    `;
+
+                return `
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="img-wrapper" style="flex-shrink: 0;">
+                                        <span class="placeholder-text">No Image</span>
+                                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='transparent'/%3E%3C/svg%3E" data-stock-id="${stk.id}" class="lazy-stock-img">
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--text-main); font-size: 15px;">${stk.itemName}</div>
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                                            <span class="type-badge ${isProduct ? 'type-product' : 'type-service'}" style="padding: 2px 6px; font-size: 9px; line-height: 1;">${stk.stockType || 'PRODUCT'}</span>
+                                            ${code !== '-' ? `<code style="font-size: 11px; opacity: 0.7;">#${code}</code>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span style="font-weight: 500;">${stk.stockCategories?.categoryName || 'N/A'}</span></td>
+                            <td style="font-weight: 700; color: var(--text-main);">₹ ${parseFloat(stk.unitPrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                            <td>
+                                ${isProduct
+                        ? `<span class="stock-qty ${stk.availableQuantity < 10 ? 'qty-low' : 'qty-ok'}">${stk.availableQuantity} ${stk.unit || 'Pcs'}</span>`
+                        : `<span class="stock-qty" style="background: #f5f3ff; color: #7c3aed; padding: 4px 10px;"><i class="fa-solid fa-infinity" style="font-size: 0.7rem; margin-right: 4px;"></i> Service</span>`}
+                            </td>
+                            ${actionsHtml}
+                        </tr>
+                    `;
+            }).join('');
+            observeLazyStockImages();
+        };
+
+        // ---- Lazy stock image loading by observing the wrapper ----
+        const stockImgObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const wrapper = entry.target;
+                    const img = wrapper.querySelector('.lazy-stock-img');
+                    if (!img) return;
+
+                    const id = img.dataset.stockId;
+                    if (id) {
+                        img.onload = () => {
+                            img.style.opacity = '1';
+                            const placeholder = wrapper.querySelector('.placeholder-text');
+                            if (placeholder) placeholder.style.display = 'none';
+                        };
+                        img.onerror = () => {
+                            img.style.opacity = '0';
+                            const placeholder = wrapper.querySelector('.placeholder-text');
+                            if (placeholder) placeholder.style.display = 'block';
+                        };
+                        img.src = `${apiBase}/getStockImage/${id}`;
+                        stockImgObserver.unobserve(wrapper);
+                    }
+                }
+            });
+        }, { rootMargin: '100px' });
+
+        function observeLazyStockImages() {
+            document.querySelectorAll('.img-wrapper').forEach(wrapper => stockImgObserver.observe(wrapper));
+        }
+
+        const applyFilters = () => {
+            const query = document.getElementById('itemSearch').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value;
+
+            const filtered = allItems.filter(item => {
+                const matchQuery = (item.itemName || '').toLowerCase().includes(query) ||
+                    (item.hsnCode && item.hsnCode.toLowerCase().includes(query)) ||
+                    (item.sacCode && item.sacCode.toLowerCase().includes(query));
+                const matchType = type === 'ALL' || (item.stockType || 'PRODUCT') === type;
+                return matchQuery && matchType;
+            });
+            renderTable(filtered);
+        };
+
+        const authHeader = () => ({ 'Authorization': 'Bearer ' + localStorage.getItem('jwtToken') });
+
+        const loadData = () => {
+            fetch(`${apiBase}/getAllCategories`, { headers: authHeader() })
+                .then(res => res.json())
+                .then(cats => {
+                    const categorySelect = document.getElementById('categoryId');
+                    if (categorySelect) {
+                        categorySelect.innerHTML = cats.map(c => `<option value="${c.id}">${c.categoryName}</option>`).join('');
+                    }
+                }).catch(() => {});
+
+            fetch(`${apiBase}/getAllStocks`, { headers: authHeader() })
+                .then(res => {
+                    if (!res.ok) throw new Error('Unauthorized');
+                    return res.json();
+                })
+                .then(stocks => {
+                    allItems = stocks;
+                    applyFilters();
+                })
+                .catch(err => {
+                    console.error('Failed to load products:', err);
+                    els.tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:60px;color:#ef4444;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Failed to load data. Please refresh or log in again.
+                    </td></tr>`;
+                });
+        };
+
+        const viewStock = (id) => {
+            window.location.href = `/pages/StockDetails.html?id=${id}`;
+        };
+
+        const deleteStock = (id, event) => {
+            if (confirm('Delete this entry?')) {
+                const btn = event.currentTarget;
+                Utils.setLoading(btn);
+                fetch(`${apiBase}/deleteStock/${id}`, { method: 'DELETE', headers: authHeader() })
+                    .then(() => loadData())
+                    .finally(() => Utils.stopLoading(btn));
+            }
+        };
+
+
+
+
+
+
+
+        document.getElementById('itemSearch').addEventListener('input', applyFilters);
+        document.getElementById('typeFilter').addEventListener('change', applyFilters);
+
+        loadData();
+
+    </script>
+</body>
+
+</html>
+

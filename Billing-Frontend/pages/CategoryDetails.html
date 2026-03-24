@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Details | SFP Billing</title>
+    <link rel="stylesheet" href="/css/global-sidebar.css"><script src="/js/app-context.js"></script>
+    <style>
+        .category-img-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+        }
+
+        .category-img-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .category-img-wrapper .placeholder-text {
+            font-size: 8px;
+            color: #94a3b8;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 1;
+            padding: 2px;
+        }
+
+        .stock-qty {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .qty-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .qty-low {
+            background: #ffe4e6;
+            color: #991b1b;
+        }
+
+        .details-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+            transform: translateX(-4px);
+        }
+
+        .category-profile {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            margin-bottom: 32px;
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .hero-img-wrapper {
+            width: 200px;
+            height: 200px;
+            border-radius: 24px;
+            background: #f1f5f9;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-img-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hero-img-wrapper .placeholder-text {
+            font-size: 16px;
+            color: #94a3b8;
+            text-align: center;
+            font-weight: 800;
+            text-transform: uppercase;
+            z-index: 1;
+            padding: 10px;
+        }
+
+        .category-info h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .category-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            max-width: 600px;
+        }
+
+        .stat-badges {
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-badge {
+            background: #f1f5f9;
+            padding: 10px 18px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-badge i {
+            color: var(--primary);
+        }
+
+        .audit-meta {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px 40px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .audit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .audit-item i {
+            font-size: 14px;
+        }
+
+        .audit-label {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-right: 4px;
+        }
+
+        .audit-separator {
+            margin: 0 8px;
+            opacity: 0.3;
+            font-weight: 300;
+        }
+
+        .audit-author {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .audit-author.update {
+            color: #059669;
+        }
+
+        .products-section h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-panel {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            padding: 16px 24px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .product-link {
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .product-link:hover {
+            text-decoration: underline;
+        }
+
+        .type-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .type-product {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .type-service {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        /* Toolbar styles */
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            max-width: 320px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-wrapper input {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            background: white;
+            font-family: inherit;
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            text-decoration: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Modal Styles */
+        .sfp-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500000;
+            pointer-events: none;
+        }
+
+        .sfp-modal-overlay.active {
+            display: flex;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 8px;
+            background: #f1f5f9;
+            border-radius: 14px;
+        }
+
+        .type-opt {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .type-opt.active {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 14px;
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.show {
+            display: block;
+        }
+
+        .secondary-btn {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .secondary-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .premium-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            width: 100%;
+        }
+
+        .premium-empty-state i {
+            font-size: 2.5rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            background: #f8fafc;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .premium-empty-state h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .premium-empty-state p {
+            font-size: 0.95rem;
+            max-width: 360px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .edit-btn {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: #e11d48;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(0.95);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-container" data-active-page="categories"></div>
+
+    <div class="main-content">
+        <div class="details-container">
+            <a href="/pages/ManageCategories.html" class="back-link" id="backBtn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Categories
+            </a>
+
+            <div class="category-profile">
+                <div class="hero-img-wrapper">
+                    <span class="placeholder-text" id="categoryHeroPlaceholder">No Image</span>
+                    <img id="categoryHeroImg" src="">
+                </div>
+                <div class="category-info">
+                    <h1 id="categoryName">-</h1>
+                    <p class="category-description" id="categoryDescription">No description available.</p>
+                    <div class="stat-badges" id="productCount">
+                        <div class="stat-badge">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            <span>Loading items...</span>
+                        </div>
+                    </div>
+                    <!-- Audit Meta Info -->
+                    <div class="audit-meta">
+                        <div class="audit-item" title="Creation Details">
+                            <i class="fa-solid fa-clock" style="color: var(--primary);"></i>
+                            <span class="audit-label">Created:</span>
+                            <span id="createdAt">-</span>
+                            <span class="audit-separator">|</span>
+                            <span>by <span id="createdBy" class="audit-author">System</span></span>
+                        </div>
+                        <div class="audit-item" id="updatedMeta" style="display: none;" title="Modification Details">
+                            <i class="fa-solid fa-pen-to-square" style="color: #059669;"></i>
+                            <span class="audit-label">Last Update:</span>
+                            <span id="updatedAt">-</span>
+                            <span class="audit-separator">|</span>
+                            <span>by <span id="updatedBy" class="audit-author update">System</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="products-section">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px;">
+                    <h2><i class="fa-solid fa-list-ul"></i> Items in this Category</h2>
+                    <a href="" class="add-btn" id="addItemBtn" style="display: none;">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </a>
+                </div>
+
+                <div class="table-toolbar">
+                    <div class="filter-group">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="itemSearch" placeholder="Filter items by name or code...">
+                        </div>
+                        <select id="typeFilter" class="filter-select">
+                            <option value="ALL">All Types</option>
+                            <option value="PRODUCT">Products Only</option>
+                            <option value="SERVICE">Services Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Details & Code</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 60px;">
+                                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading items...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script >
+        const apiBase = window.getApiUrl ? window.getApiUrl('/billing-app/api') : '/billing-app/api';
+        const userRole = (window.UserContext ? window.UserContext.userRole : 'CLIENT');
+        const displayUsername = (window.UserContext ? window.UserContext.displayUsername : 'User');
+        const els = {
+            tbody: document.getElementById('productsTableBody')
+        };
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const catId = urlParams.get('id');
+        
+        if (userRole !== 'ADMIN') {
+            const btn = document.getElementById('addItemBtn');
+            if (btn) {
+                btn.style.display = 'inline-flex';
+                btn.href = `/pages/StockForm.html?category=${catId}`;
+            }
+        }
+        let allItems = [];
+
+        if (!catId) {
+            window.location.href = '/pages/ManageCategories.html';
+        }
+
+
+
+
+
+        const formatDate = (dateArr) => {
+            if (!dateArr) return '-';
+            if (typeof dateArr === 'string') {
+                const d = new Date(dateArr);
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            if (Array.isArray(dateArr)) {
+                const [year, month, day, hour = 0, minute = 0] = dateArr;
+                const d = new Date(year, month - 1, day, hour, minute);
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            return '-';
+        };
+
+        const loadCategoryDetails = async () => {
+            try {
+                // 2. Fetch specific Category Info
+                const catRes = await fetch(`${apiBase}/getCategoryById/${catId}`);
+                if (!catRes.ok) {
+                    throw new Error(`Category not found (Status: ${catRes.status})`);
+                }
+                const cat = await catRes.json();
+
+                // Update UI with Category Info
+                document.getElementById('categoryName').innerText = cat.categoryName || 'Unnamed Category';
+                document.getElementById('categoryDescription').innerText = cat.categoryDescription || 'No description provided.';
+                document.getElementById('createdAt').innerText = formatDate(cat.categoryCreatedAt);
+                document.getElementById('createdBy').innerText = cat.categoryCreatedBy || 'System';
+
+                if (cat.categoryUpdatedAt) {
+                    document.getElementById('updatedMeta').style.display = 'flex';
+                    document.getElementById('updatedAt').innerText = formatDate(cat.categoryUpdatedAt);
+                    document.getElementById('updatedBy').innerText = cat.categoryUpdatedBy || 'System';
+                } else {
+                    document.getElementById('updatedMeta').style.display = 'none';
+                }
+
+                // Load category hero image lazily via API
+                if (cat.id) {
+                    const heroImg = document.getElementById('categoryHeroImg');
+                    const heroPlaceholder = document.getElementById('categoryHeroPlaceholder');
+                    heroImg.onload = () => {
+                        heroImg.style.display = 'block';
+                        heroImg.style.opacity = '1';
+                        if (heroPlaceholder) heroPlaceholder.style.display = 'none';
+                    };
+                    heroImg.onerror = () => {
+                        heroImg.style.opacity = '0';
+                        if (heroPlaceholder) heroPlaceholder.style.display = 'block';
+                    };
+                    heroImg.src = window.getApiUrl ? window.getApiUrl(`/billing-app/api/getCategoryImage/${cat.id}`) : `/billing-app/api/getCategoryImage/${cat.id}`;
+                }
+
+                // 3. Fetch Items
+                const stocksRes = await fetch(`${apiBase}/getAllStocks`);
+                if (!stocksRes.ok) throw new Error("Could not fetch items");
+
+                const stocks = await stocksRes.json();
+                console.log("All stocks fetched:", stocks);
+                console.log("Filtering for catId:", catId);
+
+                // Filter items. Compare strings to avoid type issues.
+                allItems = (stocks || []).filter(s => {
+                    if (!s.stockCategories) return false;
+                    const stockCatId = String(s.stockCategories.id);
+                    const targetCatId = String(catId);
+                    return stockCatId === targetCatId;
+                });
+
+                const products = allItems.filter(s => s.stockType === 'PRODUCT' || !s.stockType);
+                const services = allItems.filter(s => s.stockType === 'SERVICE');
+
+                document.getElementById('productCount').innerHTML = `
+                    <div class="stat-badge">
+                        <i class="fa-solid fa-box" style="color: #2563eb;"></i>
+                        <span>${products.length} ${products.length === 1 ? 'Product' : 'Products'}</span>
+                    </div>
+                    <div class="stat-badge">
+                        <i class="fa-solid fa-handshake" style="color: #7c3aed;"></i>
+                        <span>${services.length} ${services.length === 1 ? 'Service' : 'Services'}</span>
+                    </div>
+                `;
+
+                renderTable(allItems);
+                observeLazyStockImages();
+            } catch (err) {
+                console.error('Error in loadCategoryDetails:', err);
+                document.getElementById('productsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #ef4444; padding: 40px;">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 2rem; margin-bottom: 15px;"></i>
+                            <p style="font-weight: 700;">Failed to load data</p>
+                            <p style="font-size: 0.85rem; opacity: 0.8;">${err.message}</p>
+                            <button onclick="location.reload()" class="secondary-btn" style="margin-top: 15px;">Retry</button>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('productCount').innerHTML = `<span style="color: #ef4444;">Error loading stats</span>`;
+            }
+        };
+
+        const renderTable = (items) => {
+            const currentUserRole = (window.UserContext ? window.UserContext.userRole : 'CLIENT');
+
+            if (items.length === 0) {
+                els.tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="premium-empty-state">
+                                <i class="fa-solid fa-layer-group"></i>
+                                <h3>No items in this group</h3>
+                                <p>This item group is currently empty. Add products or services to this category to see them listed here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            els.tbody.innerHTML = items.map(s => {
+                const isProduct = s.stockType === 'PRODUCT' || !s.stockType;
+                const code = isProduct ? (s.hsnCode || '-') : (s.sacCode || '-');
+                
+                let actionsHtml = `
+                    <td>
+                        <div class="actions">
+                            <button onclick="viewStock(${s.id})" class="action-btn view-btn" title="View Details"><i class="fa-solid fa-eye"></i></button>
+                            ${currentUserRole !== 'ADMIN' ? `
+                                <a href="/pages/StockForm.html?id=${s.id}&category=${catId}" class="action-btn edit-btn" title="Edit Item">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                 <button onclick="deleteStock(${s.id}, event)" class="action-btn delete-btn" title="Delete Item"><i class="fa-solid fa-trash"></i></button>
+                             ` : ''}
+                        </div>
+                    </td>
+                `;
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div class="category-img-wrapper" style="flex-shrink: 0;">
+                                    <span class="placeholder-text" style="font-size: 8px; font-weight: 700; text-transform: uppercase;">No Image</span>
+                                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='transparent'/%3E%3C/svg%3E" data-stock-id="${s.id}" class="lazy-stock-img">
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: var(--text-main); font-size: 15px;">${s.itemName}</div>
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                                        <span class="type-badge ${isProduct ? 'type-product' : 'type-service'}" style="padding: 2px 6px; font-size: 9px; line-height: 1;">${s.stockType || 'PRODUCT'}</span>
+                                        ${code !== '-' ? `<code style="font-size: 11px; opacity: 0.7;">#${code}</code>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="font-weight: 500;">${s.stockCategories?.categoryName || 'N/A'}</span></td>
+                        <td style="font-weight: 700; color: var(--text-main);">₹ ${parseFloat(s.unitPrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                        <td>
+                            ${isProduct
+                    ? `<span class="stock-qty ${s.availableQuantity < 10 ? 'qty-low' : 'qty-ok'}">${s.availableQuantity} ${s.unit || 'Pcs'}</span>`
+                    : `<span class="stock-qty" style="background: #f5f3ff; color: #7c3aed; padding: 4px 10px;"><i class="fa-solid fa-infinity" style="font-size: 0.7rem; margin-right: 4px;"></i> Service</span>`}
+                        </td>
+                        ${actionsHtml}
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        const viewStock = (id) => {
+            window.location.href = `/pages/StockDetails.html?id=${id}`;
+        };
+
+        const applyFilters = () => {
+            const query = document.getElementById('itemSearch').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value;
+
+            const filtered = allItems.filter(item => {
+                const matchQuery = item.itemName.toLowerCase().includes(query) ||
+                    (item.hsnCode && item.hsnCode.toLowerCase().includes(query)) ||
+                    (item.sacCode && item.sacCode.toLowerCase().includes(query));
+                const matchType = type === 'ALL' || (item.stockType || 'PRODUCT') === type;
+                return matchQuery && matchType;
+            });
+            renderTable(filtered);
+            observeLazyStockImages();
+        };
+
+
+
+        const deleteStock = async (id, event) => {
+            if (confirm('Delete this entry?')) {
+                const btn = event.currentTarget;
+                Utils.setLoading(btn);
+                try {
+                    const res = await fetch(`${apiBase}/deleteStock/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        loadCategoryDetails();
+                    } else {
+                        alert("Failed to delete stock.");
+                    }
+                } catch (err) {
+                    alert("An error occurred.");
+                } finally {
+                    Utils.stopLoading(btn);
+                }
+            }
+        };
+
+        const backBtn = document.getElementById('backBtn');
+        if (backBtn) {
+            backBtn.onclick = function (e) {
+                e.preventDefault();
+                window.location.href = this.href;
+            };
+        }
+
+
+        document.getElementById('itemSearch').addEventListener('input', applyFilters);
+        document.getElementById('typeFilter').addEventListener('change', applyFilters);
+
+        // ---- Lazy stock image loading by observing the wrapper ----
+        const stockImgObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const wrapper = entry.target;
+                    const img = wrapper.querySelector('.lazy-stock-img');
+                    if (!img) return;
+
+                    const id = img.dataset.stockId;
+                    if (id) {
+                        img.onload = () => {
+                            img.style.opacity = '1';
+                            const placeholder = wrapper.querySelector('.placeholder-text');
+                            if (placeholder) placeholder.style.display = 'none';
+                        };
+                        img.onerror = () => {
+                            img.style.opacity = '0';
+                            const placeholder = wrapper.querySelector('.placeholder-text');
+                            if (placeholder) placeholder.style.display = 'block';
+                        };
+                        img.src = window.getApiUrl ? window.getApiUrl(`/billing-app/api/getStockImage/${id}`) : `/billing-app/api/getStockImage/${id}`;
+                        stockImgObserver.unobserve(wrapper);
+                    }
+                }
+            });
+        }, { rootMargin: '100px' });
+
+        function observeLazyStockImages() {
+            document.querySelectorAll('.category-img-wrapper').forEach(wrapper => stockImgObserver.observe(wrapper));
+        }
+
+        loadCategoryDetails();
+    </script>
+</body>
+
+</html>
+

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SFP Billing</title>
+    <!-- CSS and Utils loaded via components.js or manually -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/global-sidebar.css">
+    <script src="/js/app-context.js"></script>
+    <style>
+        /* [Existing Styles Kept Exactly the Same as before] */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+            --primary: #6366f1;
+            --primary-light: #eef2ff;
+            --border: #e2e8f0;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 2.5rem;
+            min-height: 100vh;
+        }
+
+        .profile-container { max-width: 900px; margin: 0 auto; }
+        
+        .profile-header {
+            background: white; border-radius: 32px; padding: 48px; border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 40px; margin-bottom: 32px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); position: relative;
+        }
+
+        .profile-avatar-wrapper { position: relative; }
+        .profile-avatar {
+            width: 160px; height: 160px; border-radius: 40px; background: var(--primary-gradient);
+            display: flex; align-items: center; justify-content: center; font-size: 4rem;
+            color: white; font-weight: 800; background-size: cover; background-position: center;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .profile-info h1 { font-size: 2.25rem; font-weight: 800; color: #1e293b; letter-spacing: -0.025em; margin-bottom: 8px; }
+        .profile-info p { font-size: 1.125rem; color: #64748b; font-weight: 500; }
+        
+        .role-pill {
+            display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 100px;
+            font-size: 0.8125rem; font-weight: 800; margin-top: 16px; text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .role-admin { background: #fff1f2; color: #e11d48; border: 1px solid #ffe4e6; }
+        .role-client { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+
+        .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+        .detail-card {
+            background: white; border-radius: 24px; padding: 24px 32px; border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); transition: all 0.2s;
+        }
+        .detail-card:hover { border-color: #6366f1; transform: translateY(-2px); }
+        .detail-card label { display: block; font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+        .detail-card .value { font-size: 1.05rem; font-weight: 600; color: #1e293b; display: flex; align-items: center; gap: 12px; }
+        .detail-card i { color: #6366f1; width: 20px; }
+
+        .actions-section { margin-top: 48px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .logout-btn {
+            padding: 14px 40px; background: white; color: #ef4444; border: 2px solid #fee2e2;
+            border-radius: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+            cursor: pointer; transition: all 0.2s; text-decoration: none;
+        }
+        .logout-btn:hover { background: #fef2f2; border-color: #f87171; transform: translateY(-5px); box-shadow: 0 8px 15px -3px rgba(239, 68, 68, 0.1); }
+
+        .edit-profile-btn {
+            position: absolute; top: 48px; right: 48px; padding: 10px 20px; background: #f8fafc;
+            border: 1px solid var(--border); border-radius: 12px; font-weight: 600;
+            color: #64748b; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); z-index: 10000;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-card {
+            background: white; width: 100%; max-width: 500px; border-radius: 24px; padding: 32px;
+            position: relative; animation: modalSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+        @keyframes modalSlide { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #475569; margin-bottom: 8px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #e2e8f0; font-size: 0.95rem; box-sizing: border-box; }
+        
+        .modal-footer { margin-top: 32px; display: flex; gap: 12px; }
+        .btn-primary { flex: 1; padding: 12px; background: var(--primary-gradient); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+        .btn-secondary { flex: 1; padding: 12px; background: #f1f5f9; color: #475569; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; }
+
+        .business-logo-preview {
+            width: 240px; height: 140px; margin: 0 auto; border-radius: 20px; border: 2px dashed #e2e8f0;
+            background: #f8fafc; background-size: cover; background-repeat: no-repeat; background-position: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8;
+        }
+        
+        .edit-image-btn {
+            position: absolute; bottom: -5px; right: -5px; width: 40px; height: 40px;
+            background: white; border: 1px solid var(--border); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748b;
+        }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #64748b; font-weight: 600; margin-bottom: 24px; }
+        
+        /* Shimmer loading effect */
+        .shimmer {
+            background: #f6f7f8;
+            background-image: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
+            background-repeat: no-repeat;
+            background-size: 800px 104px;
+            display: inline-block;
+            position: relative;
+            animation: shimmerEffect 1s linear infinite forwards;
+        }
+        @keyframes shimmerEffect { 0% { background-position: -468px 0; } 100% { background-position: 468px 0; } }
+
+        /* Info icon tooltip for read-only fields */
+        .info-icon {
+            margin-left: auto;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            cursor: default;
+            flex-shrink: 0;
+        }
+        .info-icon:hover { background: #e0e7ff; color: #6366f1; }
+        .info-icon .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            background: #1e293b;
+            color: white;
+            text-align: center;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            position: absolute;
+            bottom: 130%;
+            right: 0;
+            transform: translateX(30%);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+        .info-icon .tooltip-text::after {
+            content: '';
+            position: absolute;
+            top: 100%; right: 20%;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1e293b transparent transparent transparent;
+        }
+        .info-icon:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(30%) translateY(-3px);
+        }
+
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-container" data-active-page="profile"></div>
+
+    <div class="main-content">
+        <div class="profile-container">
+            <a href="/pages/Dashboard.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Overview
+            </a>
+
+            <div id="profile-loader" style="text-align: center; padding: 100px;">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 3rem; color: var(--primary);"></i>
+                <p style="margin-top: 20px; color: #64748b; font-weight: 600;">Loading secure profile...</p>
+            </div>
+
+            <div id="profile-content" style="display: none;">
+                <div class="profile-header">
+                    <button class="edit-profile-btn" onclick="openEditModal()">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        Update Profile
+                    </button>
+                    <div class="profile-avatar-wrapper">
+                        <div id="user-avatar" class="profile-avatar">U</div>
+                        <label class="edit-image-btn" for="profileImageInput">
+                            <i class="fa-solid fa-camera"></i>
+                        </label>
+                        <input type="file" id="profileImageInput" style="display: none;" accept="image/*">
+                    </div>
+                    <div class="profile-info">
+                        <h1 id="user-name-display" data-user-field="userFullName">User Name</h1>
+                        <p id="user-designation-display" data-user-field="designation">Business Professional</p>
+                        <div id="user-role-badge" class="role-pill">OWNER</div>
+                    </div>
+                </div>
+
+                <div class="business-banner" style="background: white; border-radius: 32px; padding: 24px; border: 1px solid var(--border); margin-bottom: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                         <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; background: #eef2ff; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-briefcase" style="color: #6366f1; font-size: 0.9rem;"></i>
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 0.05em;">Business Branding</h3>
+                                <p style="margin: 0; font-size: 0.7rem; color: #64748b;">Official logo for your invoices and forms</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="position: relative; width: 240px; margin: 0 auto;">
+                        <label for="businessLogoInput" id="businessLogoPreview" class="business-logo-preview" style="cursor: pointer;">
+                            <i class="fa-solid fa-image" style="font-size: 2rem; margin-bottom: 8px; opacity: 0.3;"></i>
+                            <span style="font-size: 0.85rem; font-weight: 600;">No Official Logo Found</span>
+                        </label>
+                        <label for="businessLogoInput" class="edit-image-btn" style="position: absolute; bottom: -5px; right: -5px;">
+                            <i class="fa-solid fa-camera"></i>
+                        </label>
+                    </div>
+                    <input type="file" id="businessLogoInput" style="display: none;" accept="image/*">
+                </div>
+
+                <div class="details-grid">
+                    <div class="detail-card">
+                        <label>Company Name</label>
+                        <div class="value"><i class="fa-solid fa-building"></i><span id="display-company-name" data-user-field="userCompanyName">Not Provided</span></div>
+                    </div>
+                    <div class="detail-card">
+                        <label>Company Type</label>
+                        <div class="value"><i class="fa-solid fa-industry"></i><span id="display-company-type" data-user-field="companyType">Not Specified</span></div>
+                    </div>
+                    <div class="detail-card">
+                        <label>Email Address</label>
+                        <div class="value">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span id="display-email" data-user-field="userEmail">user@example.com</span>
+                            <span class="info-icon">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span class="tooltip-text">Email cannot be changed. Contact support.</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <label>Phone Number</label>
+                        <div class="value"><i class="fa-solid fa-phone"></i><span id="display-phone" data-user-field="mobileNumber">N/A</span></div>
+                    </div>
+                    <div class="detail-card">
+                        <label>Username (System ID)</label>
+                        <div class="value">
+                            <i class="fa-solid fa-id-badge"></i>
+                            <span id="display-username" data-user-field="displayUsername">N/A</span>
+                            <span class="info-icon">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span class="tooltip-text">System-assigned ID. Cannot be changed.</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <label>Account Password</label>
+                        <div class="value"><i class="fa-solid fa-lock"></i><span>********</span>
+                            <button style="margin-left: auto; background: none; border: none; color: #6366f1; font-weight: 700; cursor: pointer; font-size: 0.8rem;" onclick="openPassModal()">Update</button>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Sales Goal: CLIENT/OWNER only -->
+                    <div class="detail-card" id="monthlyTargetCard" style="grid-column: 1 / -1; display: none;">
+                        <label>Monthly Sales Goal</label>
+                        <div class="value">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span id="display-monthly-target">&#8377;1,00,000</span>
+                            <button style="margin-left: auto; background: none; border: none; color: #6366f1; font-weight: 700; cursor: pointer; font-size: 0.8rem;" onclick="openEditModal()">
+                                <i class="fa-solid fa-pen-to-square" style="margin-right:4px;"></i>Edit Target
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-section">
+                    <button class="logout-btn" onclick="confirmLogout()">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        Logout from System
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:600px;">
+            <div class="modal-header"><h2>Edit Profile Details</h2></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group"><label>Full Name</label><input type="text" id="editFullName" placeholder="Your full name"></div>
+                <div class="form-group"><label>Designation</label><input type="text" id="editDesignation" placeholder="e.g. CEO / Owner"></div>
+                <div class="form-group"><label>Company Name</label><input type="text" id="editCompanyName" placeholder="Your company name"></div>
+                <div class="form-group"><label>Mobile Number</label><input type="tel" id="editMobileNumber" placeholder="+91 XXXXX XXXXX"></div>
+                <div class="form-group" style="grid-column:1/-1;"><label>Business Industry</label>
+                    <select id="editCompanyType" style="width:100%;padding:12px 16px;border-radius:12px;border:1px solid #e2e8f0;font-size:0.95rem;">
+                        <option value="">Select Industry Type</option>
+                        <option value="Product Based (D2C / Brand)">Product Based (D2C / Brand)</option>
+                        <option value="Service Based (Agency / Consulting)">Service Based (Agency / Consulting)</option>
+                        <option value="Retail / Shop (B2C)">Retail / Shop (B2C)</option>
+                        <option value="Wholesale / Trading (B2B)">Wholesale / Trading (B2B)</option>
+                        <option value="Manufacturing / Industrial">Manufacturing / Industrial</option>
+                        <option value="Hybrid (Combination of Both)">Hybrid (Combination of Both)</option>
+                    </select>
+                    <div class="form-group" style="grid-column:1/-1;" id="monthlyTargetGroup">
+                    <label>Monthly Sales Goal (₹) <span style="color:#94a3b8; font-weight:500; font-size:0.8rem;">— Owner Only</span></label>
+                    <input type="number" id="editMonthlyTarget" placeholder="e.g. 100000" min="0" step="1000">
+                </div>
+            </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn-primary" id="saveDetailsBtn" onclick="saveDetails()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h2 style="margin-bottom:4px;">Update Password</h2>
+                <p style="font-size:0.85rem;color:#64748b;margin:0;">Enter your current password to set a new one.</p>
+            </div>
+            <div class="form-group" style="margin-top:20px;">
+                <label>Current Password</label>
+                <input type="password" id="currentPassword" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newPassword" placeholder="Min. 6 characters">
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmNewPassword" placeholder="••••••••">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModals()">Cancel</button>
+                <button class="btn-primary" id="updatePassBtn" onclick="updatePassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserData = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Data population is handled by app-context.js for [data-user-field]
+            // but we still need to load images and handle some specific UI bits
+            
+            // Wait for UserContext to be available
+            const checkCtx = async () => {
+                if (window.UserContext) {
+                    initProfileUI();
+                } else {
+                    setTimeout(checkCtx, 100);
+                }
+            };
+            checkCtx();
+        });
+
+        async function initProfileUI() {
+            const user = window.UserContext;
+            
+            // Set Role Badge
+            const badge = document.getElementById('user-role-badge');
+            const role = user.userRole || 'CLIENT';
+            badge.innerText = role === 'CLIENT' ? 'OWNER' : role;
+            badge.className = 'role-pill ' + (role === 'ADMIN' ? 'role-admin' : 'role-client');
+            
+            // Set Initial Avatar
+            const avatar = document.getElementById('user-avatar');
+            avatar.innerText = (user.userFullName || user.displayUsername || 'U').charAt(0).toUpperCase();
+
+            // Populate Modal with all available fields
+            document.getElementById('editFullName').value = user.userFullName || '';
+            document.getElementById('editDesignation').value = user.designation || '';
+            document.getElementById('editCompanyName').value = user.userCompanyName || '';
+            document.getElementById('editMobileNumber').value = user.mobileNumber || '';
+            const companyTypeSelect = document.getElementById('editCompanyType');
+            if (companyTypeSelect && user.companyType) {
+                companyTypeSelect.value = user.companyType;
+            }
+
+            // Monthly target (only relevant & visible for CLIENT/OWNER role)
+            const targetEl = document.getElementById('editMonthlyTarget');
+            const targetGroup = document.getElementById('monthlyTargetGroup');
+            const targetCard = document.getElementById('monthlyTargetCard');
+            const displayTarget = document.getElementById('display-monthly-target');
+            if (user.userRole === 'CLIENT') {
+                const target = user.monthlyTarget || 100000;
+                if (targetEl) targetEl.value = target;
+                if (displayTarget) displayTarget.innerText = '₹' + Number(target).toLocaleString('en-IN');
+                if (targetCard) targetCard.style.display = 'block';
+            } else {
+                // Hide monthly target field & card for ADMIN
+                if (targetGroup) targetGroup.style.display = 'none';
+                if (targetCard) targetCard.style.display = 'none';
+            }
+
+            loadImages();
+            
+            document.getElementById('profile-loader').style.display = 'none';
+            document.getElementById('profile-content').style.display = 'block';
+        }
+
+
+        async function loadImages() {
+            fetch(window.getApiUrl ? window.getApiUrl('/billing-app/api/profile-image') : '/billing-app/api/profile-image', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('jwtToken') }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.profileImage) {
+                        const avatar = document.getElementById('user-avatar');
+                        avatar.style.backgroundImage = `url(${data.profileImage})`;
+                        avatar.style.backgroundSize = 'cover';
+                        avatar.style.backgroundPosition = 'center';
+                        avatar.innerText = '';
+                    }
+                }).catch(() => {});
+
+            fetch(window.getApiUrl ? window.getApiUrl('/billing-app/api/business-logo') : '/billing-app/api/business-logo', {
+                    headers: { 'Authorization': 'Bearer ' + localStorage.getItem('jwtToken') }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.clientImage) {
+                        const preview = document.getElementById('businessLogoPreview');
+                        preview.style.backgroundImage = `url(${data.clientImage})`;
+                        preview.style.backgroundSize = 'cover';
+                        preview.style.backgroundPosition = 'center';
+                        preview.innerHTML = '';
+                    }
+                }).catch(() => {});
+        }
+
+        // ── Profile Avatar Upload ──────────────────────────────────────
+        document.getElementById('profileImageInput').addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { alert('Profile image must be under 2 MB.'); return; }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const base64 = e.target.result;
+                const avatar = document.getElementById('user-avatar');
+                avatar.style.backgroundImage = `url(${base64})`;
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+                avatar.innerText = '';
+
+                try {
+                    const res = await fetch(window.getApiUrl('/billing-app/api/update-profile'), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + localStorage.getItem('jwtToken')
+                        },
+                        body: JSON.stringify({ email: window.UserContext?.userEmail, profileImage: base64 })
+                    });
+                    if (res.ok) showToast('Profile photo updated!', 'success');
+                    else showToast('Failed to save profile photo.', 'error');
+                } catch (e) { showToast('Network error.', 'error'); }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ── Business Logo Upload ───────────────────────────────────────
+        document.getElementById('businessLogoInput').addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { alert('Business logo must be under 2 MB.'); return; }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const base64 = e.target.result;
+                const preview = document.getElementById('businessLogoPreview');
+                preview.style.backgroundImage = `url(${base64})`;
+                preview.style.backgroundSize = 'cover';
+                preview.style.backgroundPosition = 'center';
+                preview.innerHTML = '';
+
+                try {
+                    const res = await fetch(window.getApiUrl('/billing-app/api/update-profile'), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + localStorage.getItem('jwtToken')
+                        },
+                        body: JSON.stringify({ email: window.UserContext?.userEmail, clientImage: base64 })
+                    });
+                    if (res.ok) showToast('Business logo updated!', 'success');
+                    else showToast('Failed to save business logo.', 'error');
+                } catch (e) { showToast('Network error.', 'error'); }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function showToast(message, type = 'success') {
+            const existing = document.getElementById('upload-toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.id = 'upload-toast';
+            toast.style.cssText = `position:fixed;bottom:32px;left:50%;transform:translateX(-50%);
+                background:${type === 'success' ? '#22c55e' : '#ef4444'};color:white;
+                padding:12px 28px;border-radius:14px;font-weight:700;font-size:0.9rem;
+                z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.15);`;
+            toast.innerText = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function openEditModal() { document.getElementById('editModal').style.display = 'flex'; }
+        function openPassModal() { document.getElementById('passModal').style.display = 'flex'; }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
+        
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('jwtToken');
+                sessionStorage.removeItem('cachedUserContext');
+                window.location.href = '/pages/Login.html';
+            }
+        }
+
+        async function saveDetails() {
+            const btn = document.getElementById('saveDetailsBtn');
+            btn.disabled = true;
+            btn.innerText = 'Saving...';
+            const payload = {
+                email: window.UserContext?.userEmail,
+                fullName: document.getElementById('editFullName').value,
+                designation: document.getElementById('editDesignation').value,
+                companyName: document.getElementById('editCompanyName').value,
+                mobileNumber: document.getElementById('editMobileNumber').value,
+                companyType: document.getElementById('editCompanyType').value
+            };
+            // Only include monthlyTarget for CLIENT role
+            const targetInput = document.getElementById('editMonthlyTarget');
+            if (window.UserContext?.userRole === 'CLIENT' && targetInput && targetInput.value) {
+                payload.monthlyTarget = targetInput.value;
+            }
+            try {
+                const res = await fetch(window.getApiUrl('/billing-app/api/update-profile'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    // refresh context
+                    sessionStorage.removeItem('cachedUserContext');
+                    alert('Profile updated successfully!');
+                    location.reload();
+                } else {
+                    const err = await res.json();
+                    alert(err.message || 'Failed to update profile.');
+                }
+            } catch(e) {
+                alert('Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Save Changes';
+            }
+        }
+
+        async function updatePassword() {
+            const btn = document.getElementById('updatePassBtn');
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmNewPassword').value;
+
+            if (!current || !newPass || !confirm) {
+                alert('Please fill in all fields.'); return;
+            }
+            if (newPass !== confirm) {
+                alert('New passwords do not match!'); return;
+            }
+            if (newPass.length < 6) {
+                alert('New password must be at least 6 characters.'); return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Updating...';
+
+            try {
+                const res = await fetch(window.getApiUrl('/billing-app/api/update-password'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword: current, newPassword: newPass })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert('Password updated successfully! Please log in again.');
+                    localStorage.removeItem('jwtToken');
+                    sessionStorage.removeItem('cachedUserContext');
+                    window.location.href = '/pages/Login.html';
+                } else {
+                    alert(data.message || 'Failed to update password.');
+                }
+            } catch(e) {
+                alert('Network error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Update Password';
+            }
+        }
+    </script>
+</body>
+</html>
+

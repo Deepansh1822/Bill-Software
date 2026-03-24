@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Details | SFP Billing</title>
+    <link rel="stylesheet" href="/css/global-sidebar.css"><script src="/js/app-context.js"></script>
+    <style>
+        .details-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+            transform: translateX(-4px);
+        }
+
+        .detail-card {
+            background: var(--white);
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .item-identity {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .item-hero-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .item-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            background: #f1f5f9;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-align: center;
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            padding: 10px;
+        }
+
+        .item-titles h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .type-badge {
+            padding: 5px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .type-product {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .type-service {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .cat-badge {
+            background: #f1f5f9;
+            color: #475569;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .cat-badge:hover {
+            background: #e2e8f0;
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .detail-section h3 {
+            font-size: 15px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 24px;
+            font-weight: 800;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 15px;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .stock-status {
+            padding: 24px;
+            border-radius: 20px;
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-ok {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .status-low {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #991b1b;
+        }
+
+        .status-icon {
+            font-size: 32px;
+        }
+
+        .description-box {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .description-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .audit-info {
+            margin-top: 40px;
+            display: flex;
+            gap: 32px;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .audit-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .audit-item i {
+            color: var(--primary);
+            opacity: 0.7;
+        }
+
+        .audit-item b {
+            color: var(--text-main);
+        }
+
+        /* Edit Modal */
+        .sfp-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+        }
+
+        .sfp-modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 36px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 720px;
+            box-shadow: 0 24px 40px rgba(0, 0, 0, 0.15);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-card h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .type-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 8px;
+            background: #f1f5f9;
+            border-radius: 14px;
+        }
+
+        .type-opt {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .type-opt.active {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 4px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.show {
+            display: block;
+        }
+
+        .secondary-btn {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .secondary-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar-container" data-active-page="stocks"></div>
+
+    <div class="main-content">
+        <div class="details-container">
+            <a href="/billing-app/api/ManageStocks" class="back-link" id="backBtn">
+                <i class="fa-solid fa-arrow-left"></i> Back to Products & Services
+            </a>
+
+            <div class="detail-card">
+                <div class="detail-header">
+                    <div class="item-identity">
+                        <img id="itemHeroImg" src="" class="item-hero-img" style="opacity: 0;">
+                        <div class="item-icon" id="itemIcon">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+                        <div class="item-titles">
+                            <h1 id="itemName">Loading...</h1>
+                            <div class="badge-row">
+                                <span class="type-badge" id="itemTypeBadge">-</span>
+                                <a href="#" class="type-badge cat-badge" id="itemCategoryLink">
+                                    <i class="fa-solid fa-folder-open" style="margin-right: 4px;"></i>
+                                    <span id="itemCategoryName">Uncategorized</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="actions" id="editActions" style="display:none;">
+                        <a id="editBtn" href="#"
+                            class="add-btn"
+                            style="padding: 10px 24px; border-radius: 12px; font-weight: 700; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; text-decoration: none;">
+                            <i class="fa-solid fa-pen"></i> Edit Details
+                        </a>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <!-- General Details -->
+                    <div class="detail-section">
+                        <h3>General Information</h3>
+                        <div class="info-row" id="hsnRow">
+                            <span class="info-label">HSN Code</span>
+                            <span class="info-value" id="hsnCode">-</span>
+                        </div>
+                        <div class="info-row" id="sacRow">
+                            <span class="info-label">SAC Code</span>
+                            <span class="info-value" id="sacCode">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Unit of Measure</span>
+                            <span class="info-value" id="itemUnit">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Tax Preference</span>
+                            <span class="info-value" id="taxPreference">-</span>
+                        </div>
+
+                        <div id="stockStatusBox" class="stock-status">
+                            <div class="status-icon" id="statusIcon">
+                                <i class="fa-solid fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 18px;" id="statusText">In Stock</div>
+                                <div style="font-size: 13px; opacity: 0.8;" id="statusSubtext">Current Level: 25 Units
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing & Tax -->
+                    <div class="detail-section">
+                        <h3>Pricing & Taxation</h3>
+                        <div class="info-row">
+                            <span class="info-label">Sale Price</span>
+                            <span class="price-tag" id="salePrice">₹ 0.00</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">CGST Rate</span>
+                            <span class="info-value" id="cgstRate">0%</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">SGST Rate</span>
+                            <span class="info-value" id="sgstRate">0%</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">IGST Rate</span>
+                            <span class="info-value" id="igstRate">0%</span>
+                        </div>
+                        <div class="info-row" style="border-top: 2px solid var(--border); margin-top: 8px;">
+                            <span class="info-label" style="color: var(--primary); font-weight: 800;">Total GST</span>
+                            <span class="info-value" id="totalGst"
+                                style="color: var(--primary); font-weight: 800;">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="description-box" id="itemDescriptionBox" style="display: none;">
+                    <h3>Description</h3>
+                    <div class="description-content" id="itemDescription">-</div>
+                </div>
+
+                <!-- Audit Info -->
+                <div class="audit-info">
+                    <div class="audit-item">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Created by <b><span id="createdBy">-</span></b> on <b id="createdAt">-</b></span>
+                    </div>
+                    <div class="audit-item" id="updatedRow" style="display: none;">
+                        <i class="fa-solid fa-user-pen"></i>
+                        <span>Updated by <b><span id="updatedBy">-</span></b> on <b id="updatedAt">-</b></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script >
+        const urlParams = new URLSearchParams(window.location.search);
+        const stockId = urlParams.get('id');
+        const apiBase = '/billing-app/api';
+
+        if (!stockId) {
+            window.location.href = '/pages/ManageStocks.html';
+        }
+
+        const formatDate = (dateArr) => {
+            if (!dateArr) return '-';
+            if (typeof dateArr === 'string') {
+                const d = new Date(dateArr);
+                if (isNaN(d.getTime())) return dateArr;
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            if (Array.isArray(dateArr)) {
+                const [year, month, day, hour = 0, minute = 0] = dateArr;
+                const d = new Date(year, month - 1, day, hour, minute);
+                return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+            }
+            return '-';
+        };
+
+
+
+        /* ===== Edit Button: set href and visibility based on role ===== */
+        window.addEventListener('userContextLoaded', function(e) {
+            const role = e.detail && e.detail.userRole;
+            if (role !== 'ADMIN') {
+                const editBtn = document.getElementById('editBtn');
+                const editActions = document.getElementById('editActions');
+                if (editBtn) editBtn.href = `/pages/StockForm.html?id=${stockId}`;
+                if (editActions) editActions.style.display = '';
+            }
+        });
+        // Fallback if event already fired
+        if (window.UserContext && window.UserContext.userRole !== 'ADMIN') {
+            const editBtn = document.getElementById('editBtn');
+            const editActions = document.getElementById('editActions');
+            if (editBtn) editBtn.href = `/pages/StockForm.html?id=${stockId}`;
+            if (editActions) editActions.style.display = '';
+        }
+
+        /* ===== Stock Details Logic ===== */
+        const fetchStockDetails = () => {
+            fetch(`${apiBase}/getStockById/${stockId}`)
+                .then(res => res.json())
+                .then(stock => {
+                    document.title = `${stock.itemName} | SFP Billing`;
+                    document.getElementById('itemName').innerText = stock.itemName;
+
+                    // HSN/SAC logic
+                    if (stock.stockType === 'SERVICE') {
+                        document.getElementById('hsnRow').style.display = 'none';
+                        document.getElementById('sacRow').style.display = 'flex';
+                        document.getElementById('sacCode').innerText = stock.sacCode || 'N/A';
+                    } else {
+                        document.getElementById('hsnRow').style.display = 'flex';
+                        document.getElementById('sacRow').style.display = 'none';
+                        document.getElementById('hsnCode').innerText = stock.hsnCode || 'N/A';
+                    }
+
+                    document.getElementById('itemUnit').innerText = stock.unit || (stock.stockType === 'SERVICE' ? 'Service' : 'Pcs');
+                    document.getElementById('taxPreference').innerText = stock.taxable ? 'Taxable' : 'Tax Exempt';
+
+                    document.getElementById('salePrice').innerText = `₹ ${parseFloat(stock.unitPrice || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                    document.getElementById('cgstRate').innerText = `${stock.cgstRate || 0}%`;
+                    document.getElementById('sgstRate').innerText = `${stock.sgstRate || 0}%`;
+                    document.getElementById('igstRate').innerText = `${stock.igstRate || 0}%`;
+
+                    const totalTax = (stock.cgstRate || 0) + (stock.sgstRate || 0) + (stock.igstRate || 0);
+                    document.getElementById('totalGst').innerText = `${totalTax}%`;
+
+                    // Handle Item Image
+                    const heroImg = document.getElementById('itemHeroImg');
+                    const iconBox = document.getElementById('itemIcon');
+
+                    heroImg.onload = () => {
+                        heroImg.style.opacity = '1';
+                        if (iconBox) iconBox.style.display = 'none';
+                    };
+                    heroImg.onerror = () => {
+                        heroImg.style.opacity = '0';
+                        if (iconBox) {
+                            iconBox.style.display = 'flex';
+                            iconBox.innerHTML = '<span class="placeholder-text" style="font-size: 14px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">No Image</span>';
+                        }
+                    };
+                    heroImg.src = `/billing-app/api/getStockImage/${stockId}`;
+
+                    // Handle Description
+                    if (stock.itemDescription) {
+                        document.getElementById('itemDescriptionBox').style.display = 'block';
+                        document.getElementById('itemDescription').innerText = stock.itemDescription;
+                    }
+
+                    // Handle Category Link
+                    if (stock.stockCategories) {
+                        document.getElementById('itemCategoryName').innerText = stock.stockCategories.categoryName;
+                        document.getElementById('itemCategoryLink').href = `/billing-app/api/CategoryDetails?id=${stock.stockCategories.id}`;
+                    }
+
+                    // Badges
+                    const type = stock.stockType || 'PRODUCT';
+                    const typeBadge = document.getElementById('itemTypeBadge');
+                    typeBadge.innerText = type;
+                    typeBadge.className = `type-badge type-${type.toLowerCase()}`;
+
+                    // Stock Level Status
+                    const statusBox = document.getElementById('stockStatusBox');
+                    const statusIcon = document.getElementById('statusIcon');
+                    const statusText = document.getElementById('statusText');
+                    const statusSubtext = document.getElementById('statusSubtext');
+
+                    if (type === 'SERVICE') {
+                        statusBox.className = 'stock-status';
+                        statusBox.style.background = '#f5f3ff';
+                        statusBox.style.border = '1.5px solid #ddd6fe';
+                        statusIcon.innerHTML = '<i class="fa-solid fa-file-invoice-dollar" style="color: #7c3aed;"></i>';
+                        statusText.innerText = 'Service Basis';
+                        statusText.style.color = '#7c3aed';
+                        statusSubtext.innerText = `Billed per ${stock.availableQuantity || 1} ${stock.unit || 'Service'}`;
+                    } else {
+                        const current = stock.availableQuantity || 0;
+                        const low = 10;
+                        statusSubtext.innerText = `Current Inventory: ${current} ${stock.unit || 'Pcs'}`;
+
+                        if (current <= low) {
+                            statusBox.className = 'stock-status status-low';
+                            statusIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                            statusText.innerText = 'Low Stock Alert';
+                        } else {
+                            statusBox.className = 'stock-status status-ok';
+                            statusIcon.innerHTML = '<i class="fa-solid fa-check-circle"></i>';
+                            statusText.innerText = 'Stock Available';
+                        }
+                    }
+
+                    // Audit info
+                    document.getElementById('createdBy').innerText = stock.createdBy || 'System';
+                    document.getElementById('createdAt').innerText = formatDate(stock.createdAt);
+
+                    if (stock.updatedAt) {
+                        document.getElementById('updatedRow').style.display = 'flex';
+                        document.getElementById('updatedBy').innerText = stock.updatedBy || 'System';
+                        document.getElementById('updatedAt').innerText = formatDate(stock.updatedAt);
+                    }
+
+
+                })
+                .catch(err => {
+                    console.error('Error fetching stock:', err);
+                });
+        };
+
+        document.getElementById('backBtn').onclick = function (e) {
+            e.preventDefault();
+            window.location.href = this.href;
+        };
+
+        fetchStockDetails();
+    </script>
+</body>
+
+</html>
+
